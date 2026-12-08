@@ -46,3 +46,9 @@ Never make a deployed repository public. The public starter contains source code
 ## Tests
 `python -m unittest discover -v` runs local tests without real credentials. Actual Spotify authorization and cloud deployment require your own accounts.
 
+
+## Playlist Rules and hosted profiles
+
+After completing the private bot setup, open [Playlist Rules](https://neonmusic.pages.dev/playlist-rules/) to configure Spotify ranking or imported-history playlists. Download the JSON, then go to **Actions → Neon Music playlist sync → Run workflow** in your private repository. Paste the JSON into `playlist_rules` and run. Keep a copy for later edits, including paused rules. Discovery requires a different bot and must remain paused in this starter. Older copies missing the input can follow the compatibility instructions on that page. History rules require imported or otherwise supported play-count records; if no tracks match, existing playlists are left untouched.
+
+The optional hosted Neon Music account and public profile are separate. This starter does not automatically upload listening history to the hosted site. Spotify Premium and a Personal/development-mode app are required for the private bot.
