@@ -8,7 +8,13 @@ on:
       - 'dashboard-template.html'
       - 'dashboard.py'
       - 'cloud.py'
+      - 'playlist_rules.py'
   workflow_dispatch:
+    inputs:
+      playlist_rules:
+        description: "Optional: paste your Neon Music playlist rules JSON"
+        required: false
+        type: string
   schedule:
     - cron: "17 * * * *"
 permissions:
@@ -33,6 +39,16 @@ jobs:
       - name: Install encryption dependency
         if: hashFiles('state/auth.enc') != ''
         run: python -m pip install -r requirements.txt
+      - name: Apply playlist rules
+        if: github.event_name == 'workflow_dispatch' && inputs.playlist_rules != '' && hashFiles('state/auth.enc') != ''
+        env:
+          PLAYLIST_RULES: ${{ inputs.playlist_rules }}
+          ROTATION_STATE_KEY: ${{ secrets.ROTATION_STATE_KEY }}
+        run: |
+          rules_file="$(mktemp)"
+          trap 'rm -f "$rules_file"' EXIT
+          printf '%s' "$PLAYLIST_RULES" > "$rules_file"
+          python playlist_rules.py "$rules_file"
       - name: Update playlists
         id: sync
         if: hashFiles('state/auth.enc') != ''
@@ -41,7 +57,9 @@ jobs:
         run: python cloud.py run
       - name: Awaiting Spotify setup
         if: hashFiles('state/auth.enc') == ''
-        run: echo "Spotify setup is required. See README.md."
+        run: |
+          echo "Spotify setup is required. See README.md."
+          exit 1
       - name: Persist encrypted state
         if: always() && steps.sync.outcome != 'skipped'
         run: |
